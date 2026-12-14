@@ -34,8 +34,8 @@ GEMINI_MODELS = [
     ).split(",")
     if m.strip()
 ]
-GEMINI_RETRIES = 3
-GEMINI_BACKOFF = [15, 30, 60]  # seconds; 503 "high demand" spikes last minutes
+GEMINI_RETRIES = 5
+GEMINI_BACKOFF = [15, 30, 60, 90, 120]  # seconds; 503 "high demand" spikes last minutes
 _RETRYABLE = (
     genai_errors.ServerError,
     httpx.TransportError,
@@ -207,7 +207,7 @@ def main():
         print(f"Gemini unavailable, sending plain digest: {e}")
         digest = plain_digest(entries)
     if not digest:
-        return
+        raise SystemExit("Digest is empty; failing so the missed LINE delivery is visible")
     send_to_line(digest)
 
 
